@@ -1,8 +1,8 @@
 import { DisplayMode, Engine, Loader, WebAudio } from "excalibur";
-import { allResources, ensureAllResourceLoaded } from "./core/assets";
-import { PlayingScene } from "./scenes/playing-scene";
-import { TurningAnimationScene } from "./scenes/turning-animation-scene";
-import { StartMenuScene, goToStartMenuScene } from "./scenes/start-menu-scene";
+import { allResources, ensureAllResourceLoaded } from "#/core/assets";
+import { PlayingScene } from "#/scenes/playing-scene";
+import { TurningAnimationScene } from "#/scenes/turning-animation-scene";
+import { StartMenuScene, goToStartMenuScene } from "#/scenes/start-menu-scene";
 
 const engine = new Engine({
   width: 600,

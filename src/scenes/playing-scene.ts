@@ -4,13 +4,13 @@ import {
   type SceneActivationContext,
   type Engine,
 } from "excalibur";
-import { setupTouchInput } from "../inputs/touch";
-import { setupWorld } from "../interactions/world";
+import { setupTouchInput } from "#/inputs/touch";
+import { setupWorld } from "#/interactions/world";
 import {
   GameStateComponent,
   getGameStateComponent,
   type GameStatus,
-} from "../components/singletons/game-state-component";
+} from "#/components/singletons/game-state-component";
 
 interface PlayingSceneActivationData {
   gameStatus: GameStatus;

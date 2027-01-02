@@ -1,19 +1,19 @@
 import {
   GraphicsComponent,
-  Query,
+  type Query,
   System,
   SystemType,
   Text,
-  World,
+  type World,
   type Scene,
 } from "excalibur";
 import {
   GameStateComponent,
   getGameStateComponent,
   type GameStatus,
-} from "../components/singletons/game-state-component";
-import { GameOverBoard } from "../ui/game-over-board";
-import { listScores } from "../core/scoreboard";
+} from "#/components/singletons/game-state-component";
+import { GameOverBoard } from "#/ui/game-over-board";
+import { listScores } from "#/core/scoreboard";
 
 /**
  * UI 更新系统：驱动两个 UI 实体（tag "ui-score" 分数文本 / "ui-board" 结算面板）。
@@ -55,7 +55,11 @@ export class UIUpdateSystem extends System {
 
     // UI 实体由 setupWorldEntities 同步创建/重建（resetWorld 为同步函数，
     // query 不会出现空或新旧混合的可观察状态），entities[0] 恒存在
-    const scoreGraphics = this.scoreQuery.entities[0].get(GraphicsComponent);
+    const scoreEntity = this.scoreQuery.entities[0];
+    if (scoreEntity === undefined) {
+      throw new Error("UI score entity not found");
+    }
+    const scoreGraphics = scoreEntity.get(GraphicsComponent);
     scoreGraphics.isVisible = status === "gaming";
     if (scoreGraphics.isVisible) {
       const text = scoreGraphics.current;
@@ -64,7 +68,11 @@ export class UIUpdateSystem extends System {
       }
     }
 
-    const boardGraphics = this.boardQuery.entities[0].get(GraphicsComponent);
+    const boardEntity = this.boardQuery.entities[0];
+    if (boardEntity === undefined) {
+      throw new Error("UI board entity not found");
+    }
+    const boardGraphics = boardEntity.get(GraphicsComponent);
     boardGraphics.isVisible = status === "gameOver";
     // 进入 gameOver 时用本次分数与排行榜重建面板数据（仅一次）
     if (boardGraphics.isVisible && status !== this.lastStatus) {

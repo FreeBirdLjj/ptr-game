@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { Graphic, type Vector } from "excalibur";
-import { RoadGraphicsComponent } from "../../src/components/road-graphics-component";
-import { RoadEntity } from "../../src/entities/road-entity";
-import { RoadProjection } from "../../src/core/road-projection";
-import { AbsoluteProjection } from "../../src/core/absolute-projection";
+import { RoadGraphicsComponent } from "#/components/road-graphics-component";
+import { RoadEntity } from "#/entities/road-entity";
+import { RoadProjection } from "#/core/road-projection";
+import { AbsoluteProjection } from "#/core/absolute-projection";
 
 /** 测试纹理：Quadrilateral 构造时只读取 width/height，不实际绘制 */
 class FakeTexture extends Graphic {
-  protected _drawImage(): void {
+  protected override _drawImage(): void {
     throw new Error("FakeTexture 不参与绘制");
+  }
+
+  override clone(): FakeTexture {
+    return new FakeTexture({ width: this.width, height: this.height });
   }
 }
 

@@ -3,15 +3,19 @@
   "version": "0.0.1",
   "description": "A game built with Excalibur.js",
   "type": "module",
+  "imports": {
+    "#/*": "./src/*.ts"
+  },
   "scripts": {
-    "build": "tsc && vite build",
+    "build": "pnpm typecheck && vite build",
     "dev": "vite",
     "format": "prettier . -w",
     "format:check": "prettier . --check",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.eslint.json --noEmit"
   },
   "keywords": [],
   "author": "",

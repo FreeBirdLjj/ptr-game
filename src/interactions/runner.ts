@@ -1,7 +1,7 @@
-import type { RunnerStateComponent } from "../components/singletons/runner-state-component";
-import type { RoadPositionComponent } from "../components/road-position-component";
-import { TILE_SIZE } from "../core/road-position";
-import { LANES } from "../core/road";
+import type { RunnerStateComponent } from "#/components/singletons/runner-state-component";
+import type { RoadPositionComponent } from "#/components/road-position-component";
+import { TILE_SIZE } from "#/core/road-position";
+import { LANES } from "#/core/road";
 
 /** Runner 行为方法，均为纯函数，不对组件以外的状态做任何假设。 */
 export const Runner = {

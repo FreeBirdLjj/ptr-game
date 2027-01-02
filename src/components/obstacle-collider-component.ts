@@ -1,10 +1,12 @@
 import { Component } from "excalibur";
 
 /** Runner 可通过特定动作躲过的状态 */
-export enum RunnerState {
-  Crouch,
-  Jump,
-}
+export const RunnerState = {
+  Crouch: "crouch",
+  Jump: "jump",
+} as const;
+
+export type RunnerState = (typeof RunnerState)[keyof typeof RunnerState];
 
 /**
  * 障碍物标记组件：skippedStates 表示 Runner 可免疫此障碍的躲避状态；

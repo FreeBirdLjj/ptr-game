@@ -5,11 +5,11 @@ import {
   range,
   type ImageSource,
 } from "excalibur";
-import { Assets } from "../core/assets";
+import { Assets } from "#/core/assets";
 import {
   RoadGraphicsComponent,
   type WorldVertex,
-} from "../components/road-graphics-component";
+} from "#/components/road-graphics-component";
 
 export type RunnerGraphicsState = "running" | "jumping" | "crouching" | "dead";
 

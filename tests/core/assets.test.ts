@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allResources } from "../../src/core/assets";
+import { allResources } from "#/core/assets";
 
 describe("allResources", () => {
   it("collects resources", () => {

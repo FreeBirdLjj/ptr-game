@@ -1,7 +1,7 @@
 import { Entity, MotionComponent } from "excalibur";
-import { RoadPositionComponent } from "../../components/road-position-component";
-import { RunnerStateComponent } from "../../components/singletons/runner-state-component";
-import { makeRunnerGraphicsComponent } from "../../graphics/runner-graphics";
+import { RoadPositionComponent } from "#/components/road-position-component";
+import { RunnerStateComponent } from "#/components/singletons/runner-state-component";
+import { makeRunnerGraphicsComponent } from "#/graphics/runner-graphics";
 
 /**
  * Runner 实体，封装 Runner 相关的组件。

@@ -1,7 +1,6 @@
 import {
   BaseAlign,
   Color,
-  ExcaliburGraphicsContext,
   Font,
   Graphic,
   GraphicsGroup,
@@ -9,6 +8,7 @@ import {
   Text,
   TextAlign,
   vec,
+  type ExcaliburGraphicsContext,
 } from "excalibur";
 
 const BOARD_WIDTH = 350;

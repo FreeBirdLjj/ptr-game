@@ -1,4 +1,4 @@
-import { LANES, TurnDir } from "./road";
+import { LANES, TurnDir } from "#/core/road";
 
 export const TILE_SIZE = 200;
 const LANE_X0 = -300;

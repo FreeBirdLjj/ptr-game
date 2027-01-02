@@ -1,5 +1,5 @@
 import { Component, Random, type Query, type ComponentCtor } from "excalibur";
-import type { makeRoadGenerator } from "../../core/road";
+import type { makeRoadGenerator } from "#/core/road";
 
 export type GameStatus = "tutorial" | "gaming" | "gameOver";
 

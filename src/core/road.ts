@@ -1,39 +1,54 @@
-import { Random } from "excalibur";
+import type { Random } from "excalibur";
 
-export enum TurnDir {
-  Left = "Left",
-  Right = "Right",
+export const TurnDir = {
+  Left: "Left",
+  Right: "Right",
+} as const;
+
+export type TurnDir = (typeof TurnDir)[keyof typeof TurnDir];
+
+export const Obstacle = {
+  Gate: "Gate",
+  Hurdle: "Hurdle",
+} as const;
+
+export type Obstacle = (typeof Obstacle)[keyof typeof Obstacle];
+
+export const TutorialElement = {
+  TutorialEnd: "TutorialEnd",
+} as const;
+
+export type TutorialElement =
+  (typeof TutorialElement)[keyof typeof TutorialElement];
+
+function isValueOf<T extends Record<string, string>>(
+  values: T,
+  value: unknown,
+): value is T[keyof T] {
+  return (
+    typeof value === "string" &&
+    Object.values(values).some((candidate) => candidate === value)
+  );
 }
 
-/** 判断 value 是否为 TurnDir 成员（依赖键值一致的字符串枚举） */
+/** 判断 value 是否为 TurnDir 成员 */
 export function isTurnDir(value: unknown): value is TurnDir {
-  return typeof value === "string" && value in TurnDir;
+  return isValueOf(TurnDir, value);
+}
+
+/** 判断 value 是否为 Obstacle 成员 */
+export function isObstacle(value: unknown): value is Obstacle {
+  return isValueOf(Obstacle, value);
+}
+
+/** 判断 value 是否为 TutorialElement 成员 */
+export function isTutorialElement(value: unknown): value is TutorialElement {
+  return isValueOf(TutorialElement, value);
 }
 
 export const LANES = 3;
 
 export type RoadSegmentDir = TurnDir | "straight";
-
-export enum Obstacle {
-  Gate = "Gate",
-  Hurdle = "Hurdle",
-}
-
-/** 判断 value 是否为 Obstacle 成员（依赖键值一致的字符串枚举） */
-export function isObstacle(value: unknown): value is Obstacle {
-  return typeof value === "string" && value in Obstacle;
-}
-
-export enum TutorialElement {
-  TutorialEnd = "TutorialEnd",
-}
-
-/** 判断 value 是否为 TutorialElement 成员（依赖键值一致的字符串枚举） */
-export function isTutorialElement(value: unknown): value is TutorialElement {
-  return typeof value === "string" && value in TutorialElement;
-}
-
-export type RoadSegmentDataType = "tutorial" | "gaming";
 
 export type GamingRoadSegmentData = readonly [
   number,
@@ -46,7 +61,8 @@ export type TutorialRoadSegmentData = readonly [
   number,
   "tutorial",
   RoadSegmentDir,
-  Obstacle | TutorialElement | string | null,
+  // 教程文本，或 Obstacle/TutorialElement/TurnDir 等特殊元素（运行时用类型守卫区分）
+  string | null,
 ];
 
 /**
@@ -72,43 +88,41 @@ const GAMING_ROAD_CONFIG = {
   obstacles: {
     [Obstacle.Gate]: 0.1,
     [Obstacle.Hurdle]: 0.1,
-  },
+  } satisfies Record<Obstacle, number>,
 } as const;
+
+const OBSTACLE_TYPES: readonly Obstacle[] = Object.values(Obstacle);
+const NO_OBSTACLES: readonly null[] = [null, null, null];
 
 function* makeGamingRoadGenerator(
   rng: Random,
   startTileIndex = 0,
 ): Generator<GamingRoadSegmentData> {
   let index = startTileIndex;
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  while (true) {
+  for (;;) {
     const straightLength = rng.integer(
       GAMING_ROAD_CONFIG.straight.min,
       GAMING_ROAD_CONFIG.straight.max,
     );
     const { head, tail } = GAMING_ROAD_CONFIG.obstacleFree;
-    const prevHadObstacle = [false, false, false];
-    const noObstacle: readonly null[] = [null, null, null];
+    const previousRowObstacleLanes = new Set<number>();
 
     // 头部：不放障碍的直道
     for (let i = 0; i < head; i++) {
-      yield [index++, "gaming", "straight", noObstacle] as const;
+      yield [index++, "gaming", "straight", NO_OBSTACLES] as const;
     }
 
     // 中部：按概率放置障碍的直道
     for (let i = head; i < straightLength - tail; i++) {
       const obstacles: (null | Obstacle)[] = [null, null, null];
       for (let lane = 0; lane < LANES; lane++) {
-        if (prevHadObstacle[lane]) {
-          prevHadObstacle[lane] = false;
+        if (previousRowObstacleLanes.delete(lane)) {
           continue;
         }
-        for (const type of Object.keys(
-          GAMING_ROAD_CONFIG.obstacles,
-        ) as unknown as Obstacle[]) {
+        for (const type of OBSTACLE_TYPES) {
           if (rng.bool(GAMING_ROAD_CONFIG.obstacles[type])) {
             obstacles[lane] = type;
-            prevHadObstacle[lane] = true;
+            previousRowObstacleLanes.add(lane);
             break;
           }
         }
@@ -118,12 +132,12 @@ function* makeGamingRoadGenerator(
 
     // 尾部：不放障碍的直道
     for (let i = 0; i < tail; i++) {
-      yield [index++, "gaming", "straight", noObstacle] as const;
+      yield [index++, "gaming", "straight", NO_OBSTACLES] as const;
     }
 
     // 转弯
     const dir: TurnDir = rng.bool() ? TurnDir.Left : TurnDir.Right;
-    yield [index++, "gaming", dir, noObstacle] as const;
+    yield [index++, "gaming", dir, NO_OBSTACLES] as const;
   }
 }
 

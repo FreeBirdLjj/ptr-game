@@ -1,10 +1,10 @@
-import { System, World, Query, type Scene } from "excalibur";
+import type { System, World, Query, Scene } from "excalibur";
 import {
   GameStateComponent,
   getGameStateComponent,
   type GameStatus,
-} from "../components/singletons/game-state-component";
-import type { AbstractConstructor } from "../core/type";
+} from "#/components/singletons/game-state-component";
+import type { AbstractConstructor } from "#/core/type";
 
 export function WithGameStateFilter<T extends AbstractConstructor<System>>(
   BaseSystem: T,

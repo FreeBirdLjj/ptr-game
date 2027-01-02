@@ -1,35 +1,38 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   DebugSystem,
-  Entity,
+  type Entity,
   GraphicsSystem,
   OffscreenSystem,
   PointerSystem,
   Random,
   Scene,
   SystemType,
+  type System,
 } from "excalibur";
-import { SingletonEntity } from "../../src/entities/singleton-entity";
-import { RoadPositionComponent } from "../../src/components/road-position-component";
-import { CameraPositionComponent } from "../../src/components/singletons/camera-position-component";
+import { SingletonEntity } from "#/entities/singleton-entity";
+import { RoadPositionComponent } from "#/components/road-position-component";
+import { CameraPositionComponent } from "#/components/singletons/camera-position-component";
 import {
   RoadTurnComponent,
   getRoadTurnComponent,
-} from "../../src/components/singletons/road-turn-component";
+} from "#/components/singletons/road-turn-component";
 import {
   GameStateComponent,
   getGameStateComponent,
-} from "../../src/components/singletons/game-state-component";
-import { ObstacleColliderComponent } from "../../src/components/obstacle-collider-component";
-import { RunnerStateComponent } from "../../src/components/singletons/runner-state-component";
-import { RunnerState } from "../../src/components/obstacle-collider-component";
-import { RoadConstructionSystem } from "../../src/systems/road-construction-system";
-import { RoadGraphicsUpdateSystem } from "../../src/systems/road-graphics-update-system";
-import { RoadCleaningSystem } from "../../src/systems/road-cleaning-system";
-import { MovingSystem } from "../../src/systems/moving-system";
-import { RunnerSystem } from "../../src/systems/runner-system";
-import { teleportTo } from "../../src/interactions/game";
+} from "#/components/singletons/game-state-component";
+import { ObstacleColliderComponent } from "#/components/obstacle-collider-component";
+import { RunnerStateComponent } from "#/components/singletons/runner-state-component";
+import { RunnerState } from "#/components/obstacle-collider-component";
+import { RoadConstructionSystem } from "#/systems/road-construction-system";
+import { RoadGraphicsUpdateSystem } from "#/systems/road-graphics-update-system";
+import { RoadCleaningSystem } from "#/systems/road-cleaning-system";
+import { MovingSystem } from "#/systems/moving-system";
+import { RunnerSystem } from "#/systems/runner-system";
+import { teleportTo } from "#/interactions/game";
 import type { MotionComponent } from "excalibur";
+import type * as GameModule from "#/interactions/game";
+import type * as ScoreboardModule from "#/core/scoreboard";
 
 // happy-dom 无 canvas 2d context，用 Proxy 兜底所有方法（resetWorld 会重建背景/UI 实体）
 HTMLCanvasElement.prototype.getContext = (() =>
@@ -65,9 +68,8 @@ const UNUSED_SYSTEM_TYPES = [
 // 计分测试调用原版（保留防重/瞬移/计分，计分经 scoreboard mock 记录）
 const mockState = { callOriginalTriggerGameOver: false };
 const gameOverHits: { obstacleRoadDist: number }[] = [];
-vi.mock("../../src/interactions/game", async (importOriginal) => {
-  const originalModule =
-    await importOriginal<typeof import("../../src/interactions/game")>();
+vi.mock("#/interactions/game", async (importOriginal) => {
+  const originalModule = await importOriginal<typeof GameModule>();
   return {
     ...originalModule,
     triggerGameOver: (
@@ -97,9 +99,8 @@ vi.mock("../../src/interactions/game", async (importOriginal) => {
 });
 
 const recordScoreCalls: number[] = [];
-vi.mock("../../src/core/scoreboard", async (importOriginal) => {
-  const originalModule =
-    await importOriginal<typeof import("../../src/core/scoreboard")>();
+vi.mock("#/core/scoreboard", async (importOriginal) => {
+  const originalModule = await importOriginal<typeof ScoreboardModule>();
   return {
     ...originalModule,
     recordScore: (score: number) => {
@@ -108,7 +109,7 @@ vi.mock("../../src/core/scoreboard", async (importOriginal) => {
   };
 });
 
-function makeBaseScene(systems: unknown[]): Scene {
+function makeBaseScene(systems: readonly unknown[]): Scene {
   const scene = new Scene();
   // resetWorld 会读取 engine.screen 的尺寸，未挂 engine 时用固定逻辑分辨率
   (scene as unknown as { engine: unknown }).engine = {
@@ -135,7 +136,9 @@ function makeBaseScene(systems: unknown[]): Scene {
   scene.physics.config.substep = 8;
 
   for (const system of systems) {
-    scene.world.add(system);
+    // WithGameStateFilter 是泛型 mixin，该规则无法沿泛型基类追踪 System 继承链
+    // （与 src/interactions/world.ts 同理），运行时实例确由 System 构造链创建
+    scene.world.add(system as System);
   }
   systemManager.initialize();
   return scene;
@@ -165,9 +168,11 @@ function setupGame(seed: number): {
   const runner = roadQuery.entities.find(
     (entity) => entity.get(ObstacleColliderComponent) === undefined,
   ) as Entity;
-  const camera = scene.world
-    .query([CameraPositionComponent])
-    .entities[0].get(CameraPositionComponent);
+  const cameraEntity = scene.world.query([CameraPositionComponent]).entities[0];
+  if (cameraEntity === undefined) {
+    throw new Error("Camera entity not found");
+  }
+  const camera = cameraEntity.get(CameraPositionComponent);
   return { scene, runner, camera };
 }
 
@@ -329,31 +334,33 @@ describe("MovingSystem", () => {
         ) {
           turnsSeen.push(nextTurn.roadDist);
         }
+        const firstTurnRoadDist = turnsSeen[0];
 
         // 过第一个弯：进入窗口时瞬移过弯（模拟转弯成功）
         if (
           !turnACrossed &&
-          turnsSeen.length >= 1 &&
-          runnerPosition.roadDist > turnsSeen[0] - 600 &&
-          runnerPosition.roadDist < turnsSeen[0]
+          firstTurnRoadDist !== undefined &&
+          runnerPosition.roadDist > firstTurnRoadDist - 600 &&
+          runnerPosition.roadDist < firstTurnRoadDist
         ) {
-          teleportTo(runnerPosition, camera, turnsSeen[0] + 6);
+          teleportTo(runnerPosition, camera, firstTurnRoadDist + 6);
           turnACrossed = true;
         }
         // 第二个弯：故意不按键（转弯失败）
 
         // 过弯前模拟躲避：接近同车道障碍时跳/蹲，保证活到第一个弯
         const inFirstTurnWindow =
-          turnsSeen.length >= 1 &&
-          runnerPosition.roadDist > turnsSeen[0] - 600 &&
-          runnerPosition.roadDist < turnsSeen[0];
+          firstTurnRoadDist !== undefined &&
+          runnerPosition.roadDist > firstTurnRoadDist - 600 &&
+          runnerPosition.roadDist < firstTurnRoadDist;
         if (!inFirstTurnWindow) {
           const runnerState = runner.get(RunnerStateComponent);
           for (const entity of scene.world.query([RoadPositionComponent])
             .entities) {
-            if (entity.get(ObstacleColliderComponent) === undefined) continue;
             const obstacle = entity.get(ObstacleColliderComponent);
-            if (obstacle.skippedStates.length === 0) continue;
+            if (obstacle === undefined || obstacle.skippedStates.length === 0) {
+              continue;
+            }
             const position = entity.get(RoadPositionComponent);
             const gap = position.roadDist - runnerPosition.roadDist;
             if (gap > 0 && gap < 60 && position.lane === runnerPosition.lane) {
@@ -381,15 +388,24 @@ describe("MovingSystem", () => {
       }
 
       // 玩家撞在第二个弯（turnsSeen[1]）处死亡
+      const secondTurnRoadDist = turnsSeen[1];
+      if (secondTurnRoadDist === undefined) {
+        throw new Error("Expected at least two turns");
+      }
       expect(turnACrossed).toBe(true);
-      expect(runner.get(RoadPositionComponent).roadDist).toBe(turnsSeen[1] - 1);
+      expect(runner.get(RoadPositionComponent).roadDist).toBe(
+        secondTurnRoadDist - 1,
+      );
       // 关键：死亡时「当前转弯」应仍是第二个弯，不得提前推进到第三个
-      expect(turnRoadDistAtDeath).toBe(turnsSeen[1]);
+      expect(turnRoadDistAtDeath).toBe(secondTurnRoadDist);
       // 定格画面：camera 与 runner 同步停在弯前（不因只停 runner 速度而多走一帧）
-      const cameraPosition = scene.world
-        .query([CameraPositionComponent])
-        .entities[0].get(CameraPositionComponent);
-      expect(cameraPosition.roadDist).toBe(turnsSeen[1] - 1);
+      const cameraEntity = scene.world.query([CameraPositionComponent])
+        .entities[0];
+      if (cameraEntity === undefined) {
+        throw new Error("Camera entity not found");
+      }
+      const cameraPosition = cameraEntity.get(CameraPositionComponent);
+      expect(cameraPosition.roadDist).toBe(secondTurnRoadDist - 1);
     });
   });
 });

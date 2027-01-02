@@ -1,8 +1,8 @@
-import { MotionComponent } from "excalibur";
-import type { RoadPositionComponent } from "../components/road-position-component";
-import type { CameraPositionComponent } from "../components/singletons/camera-position-component";
-import type { GameStateComponent } from "../components/singletons/game-state-component";
-import { recordScore } from "../core/scoreboard";
+import type { MotionComponent } from "excalibur";
+import type { RoadPositionComponent } from "#/components/road-position-component";
+import type { CameraPositionComponent } from "#/components/singletons/camera-position-component";
+import type { GameStateComponent } from "#/components/singletons/game-state-component";
+import { recordScore } from "#/core/scoreboard";
 
 export function teleportTo(
   runnerPosition: RoadPositionComponent,

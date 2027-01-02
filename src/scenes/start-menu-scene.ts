@@ -1,4 +1,4 @@
-import { goToPlayingScene } from "./playing-scene";
+import { goToPlayingScene } from "#/scenes/playing-scene";
 import {
   BaseAlign,
   Color,
@@ -11,8 +11,8 @@ import {
   vec,
   type Engine,
 } from "excalibur";
-import { MenuButton } from "../ui/menu-button";
-import { VerticalList } from "../ui/vertical-list";
+import { MenuButton } from "#/ui/menu-button";
+import { VerticalList } from "#/ui/vertical-list";
 
 const BUTTON_GAP = 20;
 const START_Y = 420;

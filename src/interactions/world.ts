@@ -14,16 +14,16 @@ import {
   type Scene,
   type World,
 } from "excalibur";
-import { RoadGraphicsUpdateSystem } from "../systems/road-graphics-update-system";
-import { RoadCleaningSystem } from "../systems/road-cleaning-system";
-import { MovingSystem } from "../systems/moving-system";
-import { RoadConstructionSystem } from "../systems/road-construction-system";
-import { RunnerSystem } from "../systems/runner-system";
-import { UIUpdateSystem } from "../systems/ui-update-system";
-import { ResetSystem } from "../systems/reset-system";
-import { SingletonEntity } from "../entities/singleton-entity";
-import { AbsoluteProjection } from "../core/absolute-projection";
-import { GameOverBoard } from "../ui/game-over-board";
+import { RoadGraphicsUpdateSystem } from "#/systems/road-graphics-update-system";
+import { RoadCleaningSystem } from "#/systems/road-cleaning-system";
+import { MovingSystem } from "#/systems/moving-system";
+import { RoadConstructionSystem } from "#/systems/road-construction-system";
+import { RunnerSystem } from "#/systems/runner-system";
+import { UIUpdateSystem } from "#/systems/ui-update-system";
+import { ResetSystem } from "#/systems/reset-system";
+import { SingletonEntity } from "#/entities/singleton-entity";
+import { AbsoluteProjection } from "#/core/absolute-projection";
+import { GameOverBoard } from "#/ui/game-over-board";
 
 /** 天空（地平线上方）颜色 */
 const SKY_COLOR = Color.fromHex("#87ceeb");
