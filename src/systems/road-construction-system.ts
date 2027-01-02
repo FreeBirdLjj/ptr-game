@@ -1,34 +1,34 @@
 import {
   System,
   SystemType,
-  World,
-  Query,
-  Random,
+  type World,
+  type Query,
+  type Random,
   type Scene,
 } from "excalibur";
 import {
   CameraPositionComponent,
   getCameraPositionComponent,
-} from "../components/singletons/camera-position-component";
+} from "#/components/singletons/camera-position-component";
 import {
   RoadTurnComponent,
   getRoadTurnComponent,
-} from "../components/singletons/road-turn-component";
+} from "#/components/singletons/road-turn-component";
 import {
   getGameStateComponent,
   type GameStateComponent,
-} from "../components/singletons/game-state-component";
-import { roadPositionTo3D, TILE_SIZE } from "../core/road-position";
-import { AbsoluteProjection } from "../core/absolute-projection";
+} from "#/components/singletons/game-state-component";
+import { roadPositionTo3D, TILE_SIZE } from "#/core/road-position";
+import { AbsoluteProjection } from "#/core/absolute-projection";
 import {
-  RoadEntity,
+  type RoadEntity,
   newTileEntity,
   newGateEntity,
   newHurdleEntity,
   newTurnEntity,
   newTutorialEndEntity,
   newTutorialText,
-} from "../entities/road-entity";
+} from "#/entities/road-entity";
 import {
   makeRoadGenerator,
   Obstacle,
@@ -37,8 +37,8 @@ import {
   isTutorialElement,
   type GamingRoadSegmentData,
   type TutorialRoadSegmentData,
-} from "../core/road";
-import { WithGameStateFilter } from "./util";
+} from "#/core/road";
+import { WithGameStateFilter } from "#/systems/util";
 
 type ObstacleFactory = (lane: number, roadDist: number) => RoadEntity;
 
@@ -130,7 +130,7 @@ export class RoadConstructionSystem extends WithGameStateFilter(System) {
     for (let lane = 0; lane < LANES; lane++) {
       this.addTileEntity(lane, idx, randomColor(gameState.rng));
       const obstacle = obstacles[lane];
-      if (obstacle !== null) {
+      if (obstacle !== null && obstacle !== undefined) {
         this.addObstacleEntity(obstacle, lane, idx);
       }
     }

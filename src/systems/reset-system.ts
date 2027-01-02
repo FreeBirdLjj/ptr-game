@@ -1,13 +1,13 @@
 import {
   System,
   SystemType,
-  World,
+  type World,
   Keys,
-  Keyboard,
+  type Keyboard,
   type Scene,
 } from "excalibur";
-import { resetWorld } from "../interactions/world";
-import { WithGameStateFilter } from "./util";
+import { resetWorld } from "#/interactions/world";
+import { WithGameStateFilter } from "#/systems/util";
 
 export class ResetSystem extends WithGameStateFilter(System) {
   override systemType = SystemType.Update;

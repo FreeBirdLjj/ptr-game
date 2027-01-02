@@ -44,9 +44,11 @@ function isLoadable(value: unknown): value is Loadable<unknown> {
   if (typeof value !== "object" || value === null) {
     return false;
   }
-  const record = value as Record<string, unknown>;
   return (
-    typeof record.load === "function" && typeof record.isLoaded === "boolean"
+    "load" in value &&
+    typeof value.load === "function" &&
+    "isLoaded" in value &&
+    typeof value.isLoaded === "boolean"
   );
 }
 
@@ -55,7 +57,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null) {
     return false;
   }
-  const proto = Object.getPrototypeOf(value) as object | null;
+  const proto: unknown = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
 }
 
@@ -81,7 +83,7 @@ export function allResources(): Loadable<unknown>[] {
 export function ensureAllResourceLoaded(): void {
   for (const resource of allResources()) {
     if (!resource.isLoaded) {
-      const path = (resource as { path?: unknown }).path;
+      const path = "path" in resource ? resource.path : undefined;
       const label = typeof path === "string" ? path : "unknown resource";
       throw new Error(`Failed to load resource: ${label}`);
     }

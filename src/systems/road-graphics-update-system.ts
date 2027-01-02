@@ -1,17 +1,23 @@
-import { System, SystemType, World, Query, type Scene } from "excalibur";
-import { RoadPositionComponent } from "../components/road-position-component";
-import { RoadGraphicsComponent } from "../components/road-graphics-component";
+import {
+  System,
+  SystemType,
+  type World,
+  type Query,
+  type Scene,
+} from "excalibur";
+import { RoadPositionComponent } from "#/components/road-position-component";
+import { RoadGraphicsComponent } from "#/components/road-graphics-component";
 import {
   CameraPositionComponent,
   getCameraPositionComponent,
-} from "../components/singletons/camera-position-component";
+} from "#/components/singletons/camera-position-component";
 import {
   RoadTurnComponent,
   getRoadTurnComponent,
-} from "../components/singletons/road-turn-component";
-import { AbsoluteProjection } from "../core/absolute-projection";
-import { RoadProjection } from "../core/road-projection";
-import { roadPositionTo3D, TILE_SIZE } from "../core/road-position";
+} from "#/components/singletons/road-turn-component";
+import { AbsoluteProjection } from "#/core/absolute-projection";
+import { RoadProjection } from "#/core/road-projection";
+import { roadPositionTo3D, TILE_SIZE } from "#/core/road-position";
 
 /**
  * 道路视觉更新系统（由 RoadRenderSystem 改写）。

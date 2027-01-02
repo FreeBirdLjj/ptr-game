@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeAll } from "vitest";
 import { Graphic, GraphicsGroup, ScreenElement } from "excalibur";
-import { StartMenuScene } from "../../src/scenes/start-menu-scene";
+import { StartMenuScene } from "#/scenes/start-menu-scene";
 
 // Font/Raster 内部依赖 canvas 2d context（happy-dom 不支持），注入最小可用 mock
 function installMock2dContext(): void {

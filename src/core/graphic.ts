@@ -1,7 +1,7 @@
 import {
   AffineMatrix,
-  ExcaliburGraphicsContext2DCanvas,
-  Graphic,
+  type ExcaliburGraphicsContext2DCanvas,
+  type Graphic,
   vec,
   type Vector,
 } from "excalibur";
@@ -108,14 +108,8 @@ export function drawGraphic(
     ctx.clip();
     // 在当前变换（pixelRatio 缩放）上复合仿射，纹理点落到 P·屏幕坐标
     const m = solveAffine(p0, p1, p2, t0, t1, t2);
-    ctx.transform(
-      m.data[0],
-      m.data[1],
-      m.data[2],
-      m.data[3],
-      m.data[4],
-      m.data[5],
-    );
+    const [a = 0, b = 0, c = 0, d = 0, e = 0, f = 0] = m.data;
+    ctx.transform(a, b, c, d, e, f);
     graphic.draw(ex, 0, 0);
     ctx.restore();
   }

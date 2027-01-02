@@ -1,15 +1,21 @@
-import { System, SystemType, World, Query, type Scene } from "excalibur";
-import { RoadPositionComponent } from "../components/road-position-component";
+import {
+  System,
+  SystemType,
+  type World,
+  type Query,
+  type Scene,
+} from "excalibur";
+import { RoadPositionComponent } from "#/components/road-position-component";
 import {
   CameraPositionComponent,
   getCameraPositionComponent,
-} from "../components/singletons/camera-position-component";
+} from "#/components/singletons/camera-position-component";
 import {
   RoadTurnComponent,
   getRoadTurnComponent,
-} from "../components/singletons/road-turn-component";
-import { WithGameStateFilter } from "./util";
-import { TILE_SIZE } from "../core/road-position";
+} from "#/components/singletons/road-turn-component";
+import { WithGameStateFilter } from "#/systems/util";
+import { TILE_SIZE } from "#/core/road-position";
 
 /**
  * 统一的道路实体回收系统。

@@ -1,8 +1,8 @@
 import {
   System,
   SystemType,
-  World,
-  Query,
+  type World,
+  type Query,
   Keys,
   GraphicsComponent,
   type Scene,
@@ -10,24 +10,24 @@ import {
 import {
   RunnerStateComponent,
   getRunnerStateComponent,
-} from "../components/singletons/runner-state-component";
-import { RoadPositionComponent } from "../components/road-position-component";
-import { RoadGraphicsComponent } from "../components/road-graphics-component";
-import { Runner } from "../interactions/runner";
+} from "#/components/singletons/runner-state-component";
+import { RoadPositionComponent } from "#/components/road-position-component";
+import { RoadGraphicsComponent } from "#/components/road-graphics-component";
+import { Runner } from "#/interactions/runner";
 import {
   applyRunnerGraphics,
   type RunnerGraphicsState,
-} from "../graphics/runner-graphics";
+} from "#/graphics/runner-graphics";
 import {
   RoadTurnComponent,
   getRoadTurnComponent,
-} from "../components/singletons/road-turn-component";
-import { getGameStateComponent } from "../components/singletons/game-state-component";
-import { TurnDir } from "../core/road";
-import { LANES } from "../core/road";
-import { TILE_SIZE } from "../core/road-position";
-import { goToTurningAnimationScene } from "../scenes/turning-animation-scene";
-import { WithGameStateFilter } from "./util";
+} from "#/components/singletons/road-turn-component";
+import { getGameStateComponent } from "#/components/singletons/game-state-component";
+import { TurnDir } from "#/core/road";
+import { LANES } from "#/core/road";
+import { TILE_SIZE } from "#/core/road-position";
+import { goToTurningAnimationScene } from "#/scenes/turning-animation-scene";
+import { WithGameStateFilter } from "#/systems/util";
 
 export class RunnerSystem extends WithGameStateFilter(System) {
   override systemType = SystemType.Update;
@@ -71,17 +71,23 @@ export class RunnerSystem extends WithGameStateFilter(System) {
 
   /** 取 runner 实体的视觉组件并应用状态（纹理/世界顶点/动画控制） */
   private applyVisual(state: RunnerGraphicsState): void {
-    const graphics = this.runnerQuery.entities[0].get(GraphicsComponent);
+    const runnerEntity = this.runnerQuery.entities[0];
+    if (runnerEntity === undefined) {
+      throw new Error("Runner entity not found");
+    }
+    const graphics = runnerEntity.get(GraphicsComponent);
     if (!(graphics instanceof RoadGraphicsComponent)) return;
     applyRunnerGraphics(graphics, state, this.lastRunnerState);
     this.lastRunnerState = state;
   }
 
   private run(): void {
+    const runnerEntity = this.runnerQuery.entities[0];
+    if (runnerEntity === undefined) {
+      throw new Error("Runner entity not found");
+    }
     const runnerState = getRunnerStateComponent(this.runnerQuery);
-    const runnerPosition = this.runnerQuery.entities[0].get(
-      RoadPositionComponent,
-    );
+    const runnerPosition = runnerEntity.get(RoadPositionComponent);
 
     // 转弯检测：runner 前方最近的弯（nextTurn 与构造推进时机无关）
     const turn = getRoadTurnComponent(this.turnQuery);

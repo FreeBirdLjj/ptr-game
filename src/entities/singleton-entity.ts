@@ -1,8 +1,8 @@
 import { Entity } from "excalibur";
-import { RoadTurnComponent } from "../components/singletons/road-turn-component";
-import { GameStateComponent } from "../components/singletons/game-state-component";
-import { CameraEntity } from "./singletons/camera-entity";
-import { RunnerEntity } from "./singletons/runner-entity";
+import { RoadTurnComponent } from "#/components/singletons/road-turn-component";
+import { GameStateComponent } from "#/components/singletons/game-state-component";
+import { CameraEntity } from "#/entities/singletons/camera-entity";
+import { RunnerEntity } from "#/entities/singletons/runner-entity";
 
 /**
  * 单例实体，用于挂载全局 Component。

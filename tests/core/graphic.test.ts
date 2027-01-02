@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ExcaliburGraphicsContext2DCanvas, vec, type Graphic } from "excalibur";
-import { drawGraphic } from "../../src/core/graphic";
+import { drawGraphic } from "#/core/graphic";
 
 // ── 最小 2D 上下文 mock：记录 setTransform/transform 调用并维护当前变换 ──
 // 仿照真实 CanvasRenderingContext2D：transform() 为 post-multiply（左乘当前矩阵）
@@ -34,7 +34,11 @@ class MockCtx2D {
   private stack: Matrix2D[] = [{ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }];
 
   get current(): Matrix2D {
-    return this.stack[this.stack.length - 1];
+    const current = this.stack[this.stack.length - 1];
+    if (current === undefined) {
+      throw new Error("Transform stack is empty");
+    }
+    return current;
   }
 
   save(): void {
@@ -97,8 +101,11 @@ class MockCtx2D {
 class RecordingGraphic {
   width = 100;
   height = 50;
+  private readonly mock: MockCtx2D;
 
-  constructor(private mock: MockCtx2D) {}
+  constructor(mock: MockCtx2D) {
+    this.mock = mock;
+  }
 
   draw(): void {
     this.mock.drawnTransforms.push({ ...this.mock.current });
@@ -112,7 +119,7 @@ function apply(m: Matrix2D, x: number, y: number): [number, number] {
 
 function buildContext(mock: MockCtx2D): ExcaliburGraphicsContext2DCanvas {
   return new ExcaliburGraphicsContext2DCanvas({
-    canvasElement: {},
+    canvasElement: document.createElement("canvas"),
     context: mock as unknown as CanvasRenderingContext2D,
   });
 }
@@ -156,8 +163,7 @@ describe("drawGraphic", () => {
     // 最终变换 = setTransform(2,0,0,2,0,0) ∘ 仿射 = [2,0,0,−2,0,100]：
     // 纹理 (0,0) → (0,100) = P·tl，纹理 (100,50) → (200,0) = P·br——
     // 只含 DPR 缩放，实体位移 (3,40) 已被丢弃
-    const [tri1, tri2] = mock.drawnTransforms;
-    for (const tri of [tri1, tri2]) {
+    for (const tri of mock.drawnTransforms) {
       expect(apply(tri, 0, 0)).toEqual([0, 100]);
       expect(apply(tri, 100, 0)).toEqual([200, 100]);
       expect(apply(tri, 100, 50)).toEqual([200, 0]);
@@ -181,7 +187,10 @@ describe("drawGraphic", () => {
       1,
     );
 
-    const [tri1] = mock.drawnTransforms;
+    const tri1 = mock.drawnTransforms.at(0);
+    if (tri1 === undefined) {
+      throw new Error("Expected at least one recorded transform");
+    }
     // 无 DPR 缩放：纹理 (0,0) → tl(0,50)，实体位移 (3,40) 同样被丢弃
     expect(apply(tri1, 0, 0)).toEqual([0, 50]);
     expect(apply(tri1, 100, 50)).toEqual([100, 0]);

@@ -1,21 +1,21 @@
 import { describe, it, expect } from "vitest";
 import {
-  Entity,
-  World,
-  Query,
+  type Entity,
+  type World,
+  type Query,
   Scene,
   type Component,
   type ComponentCtor,
 } from "excalibur";
-import { RoadPositionComponent } from "../../src/components/road-position-component";
-import { CameraPositionComponent } from "../../src/components/singletons/camera-position-component";
+import { RoadPositionComponent } from "#/components/road-position-component";
+import { CameraPositionComponent } from "#/components/singletons/camera-position-component";
 import {
   RoadTurnComponent,
   getRoadTurnComponent,
-} from "../../src/components/singletons/road-turn-component";
-import { GameStateComponent } from "../../src/components/singletons/game-state-component";
-import { RoadConstructionSystem } from "../../src/systems/road-construction-system";
-import { roadPositionTo3D, TILE_SIZE } from "../../src/core/road-position";
+} from "#/components/singletons/road-turn-component";
+import { GameStateComponent } from "#/components/singletons/game-state-component";
+import { RoadConstructionSystem } from "#/systems/road-construction-system";
+import { roadPositionTo3D, TILE_SIZE } from "#/core/road-position";
 
 // road 实体的 Canvas 纹理在构造时需要 2d context（Raster 构造只检查非 null），
 // happy-dom 的 canvas 不支持，这里 stub 掉（与 game-over-board 测试同款做法）

@@ -1,6 +1,6 @@
 import { Component, type Query, type ComponentCtor } from "excalibur";
-import { TurnDir } from "../../core/road";
-import { TILE_SIZE } from "../../core/road-position";
+import { TurnDir } from "#/core/road";
+import { TILE_SIZE } from "#/core/road-position";
 
 export interface RoadTurn {
   roadDist: number;
@@ -38,7 +38,11 @@ export class RoadTurnComponent extends Component {
 
   /** 清理已被相机越过的转弯（与 turn 实体的清理条件一致） */
   removePassedTurns(camZ: number): void {
-    while (this.turns.length > 0 && this.turns[0].roadDist + TILE_SIZE < camZ) {
+    while (this.turns.length > 0) {
+      const firstTurn = this.turns[0];
+      if (firstTurn === undefined || firstTurn.roadDist + TILE_SIZE >= camZ) {
+        break;
+      }
       this.turns.shift();
     }
   }

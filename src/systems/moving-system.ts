@@ -1,28 +1,28 @@
 import {
   System,
   SystemType,
-  World,
-  Query,
+  type World,
+  type Query,
   MotionComponent,
-  Entity,
+  type Entity,
   type Scene,
 } from "excalibur";
 import {
   CameraPositionComponent,
   getCameraPositionComponent,
-} from "../components/singletons/camera-position-component";
-import { RunnerStateComponent } from "../components/singletons/runner-state-component";
-import { RoadPositionComponent } from "../components/road-position-component";
+} from "#/components/singletons/camera-position-component";
+import { RunnerStateComponent } from "#/components/singletons/runner-state-component";
+import { RoadPositionComponent } from "#/components/road-position-component";
 import {
   ObstacleColliderComponent,
   RunnerState,
-} from "../components/obstacle-collider-component";
-import { getGameStateComponent } from "../components/singletons/game-state-component";
-import { Runner } from "../interactions/runner";
-import { triggerGameOver } from "../interactions/game";
-import { resetWorld } from "../interactions/world";
-import { TILE_SIZE } from "../core/road-position";
-import { WithGameStateFilter } from "./util";
+} from "#/components/obstacle-collider-component";
+import { getGameStateComponent } from "#/components/singletons/game-state-component";
+import { Runner } from "#/interactions/runner";
+import { triggerGameOver } from "#/interactions/game";
+import { resetWorld } from "#/interactions/world";
+import { TILE_SIZE } from "#/core/road-position";
+import { WithGameStateFilter } from "#/systems/util";
 
 const INITIAL_SPEED = 500;
 const SPEED_STEP = 50;
@@ -109,6 +109,9 @@ export class MovingSystem extends WithGameStateFilter(System) {
   /** 判定本帧前进区间内经过的障碍 */
   private scanPassedObstacles(speed: number, elapsedMs: number): void {
     const runnerEntity = this.runnerQuery.entities[0];
+    if (runnerEntity === undefined) {
+      throw new Error("Runner entity not found");
+    }
 
     const runnerPosition = runnerEntity.get(RoadPositionComponent);
     const runnerState = runnerEntity.get(RunnerStateComponent);
@@ -185,11 +188,16 @@ export class MovingSystem extends WithGameStateFilter(System) {
       return;
     }
 
+    const cameraEntity = this.cameraQuery.entities[0];
+    if (cameraEntity === undefined) {
+      throw new Error("Camera entity not found");
+    }
+
     triggerGameOver(
       runnerPosition,
       runnerMotion,
       getCameraPositionComponent(this.cameraQuery),
-      this.cameraQuery.entities[0].get(MotionComponent),
+      cameraEntity.get(MotionComponent),
       gameState,
       obstacleRoadDist - 1,
     );

@@ -1,14 +1,14 @@
 import { Canvas, Entity, Sprite } from "excalibur";
 import type { ActorEvents, EventEmitter } from "excalibur";
-import { RoadPositionComponent } from "../components/road-position-component";
-import { RoadGraphicsComponent } from "../components/road-graphics-component";
+import { RoadPositionComponent } from "#/components/road-position-component";
+import { RoadGraphicsComponent } from "#/components/road-graphics-component";
 import {
   ObstacleColliderComponent,
   RunnerState,
-} from "../components/obstacle-collider-component";
-import { Assets } from "../core/assets";
-import { LANES } from "../core/road";
-import { TILE_SIZE } from "../core/road-position";
+} from "#/components/obstacle-collider-component";
+import { Assets } from "#/core/assets";
+import { LANES } from "#/core/road";
+import { TILE_SIZE } from "#/core/road-position";
 
 export class RoadEntity extends Entity {
   declare readonly events: EventEmitter<ActorEvents>;
@@ -19,9 +19,10 @@ export class RoadEntity extends Entity {
     graphics?: RoadGraphicsComponent,
   ) {
     super();
-    [new RoadPositionComponent(lane, roadDist), graphics]
-      .filter((c) => c !== undefined)
-      .forEach((component) => this.addComponent(component));
+    this.addComponent(new RoadPositionComponent(lane, roadDist));
+    if (graphics !== undefined) {
+      this.addComponent(graphics);
+    }
   }
 }
 

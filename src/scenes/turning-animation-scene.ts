@@ -11,23 +11,23 @@ import {
   type Engine,
   type SceneActivationContext,
 } from "excalibur";
-import { Assets } from "../core/assets";
-import { TurnDir } from "../core/road";
+import { Assets } from "#/core/assets";
+import { TurnDir } from "#/core/road";
 import {
   CameraPositionComponent,
   getCameraPositionComponent,
-} from "../components/singletons/camera-position-component";
+} from "#/components/singletons/camera-position-component";
 import {
   RoadTurnComponent,
   getRoadTurnComponent,
-} from "../components/singletons/road-turn-component";
-import { RoadPositionComponent } from "../components/road-position-component";
+} from "#/components/singletons/road-turn-component";
+import { RoadPositionComponent } from "#/components/road-position-component";
 import {
   RUNNER_FRAME_WIDTH,
   RUNNER_RUNNING_FRAME_HEIGHT,
-} from "../graphics/runner-graphics";
-import { teleportTo } from "../interactions/game";
-import { goToPlayingScene } from "./playing-scene";
+} from "#/graphics/runner-graphics";
+import { teleportTo } from "#/interactions/game";
+import { goToPlayingScene } from "#/scenes/playing-scene";
 
 const SLIDE_STEP = 20; // 每帧背景滑动的像素数
 const SLIDE_TOTAL = 600; // 滑动总距离（= 画布宽，从一半滑到另一半）
@@ -123,13 +123,19 @@ export class TurningAnimationScene extends Scene<TurningAnimationData> {
   }
 
   private applyToPlayingWorld(): void {
-    const playingWorld = (this.engine.scenes.playing as Scene).world;
+    const playingScene = this.engine.scenes["playing"];
+    if (!(playingScene instanceof Scene)) return;
+    const playingWorld = playingScene.world;
 
     const runnerQuery = playingWorld.query([RoadPositionComponent]);
     const cameraPositionQuery = playingWorld.query([CameraPositionComponent]);
     const turnQuery = playingWorld.query([RoadTurnComponent]);
 
-    const runnerPosition = runnerQuery.entities[0].get(RoadPositionComponent);
+    const runnerEntity = runnerQuery.entities[0];
+    if (runnerEntity === undefined) {
+      throw new Error("Runner entity not found");
+    }
+    const runnerPosition = runnerEntity.get(RoadPositionComponent);
     const cameraPosition = getCameraPositionComponent(cameraPositionQuery);
     const turn = getRoadTurnComponent(turnQuery);
 

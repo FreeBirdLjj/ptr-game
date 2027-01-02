@@ -1,10 +1,11 @@
 import {
   ExcaliburGraphicsContext2DCanvas,
   Graphic,
+  hasGraphicsTick,
   type ExcaliburGraphicsContext,
   type Vector,
 } from "excalibur";
-import { drawGraphic } from "../core/graphic";
+import { drawGraphic } from "#/core/graphic";
 
 /**
  * 四边形 Graphic：不做栅格化，直接把纹理（任意 Graphic，如 Sprite/Animation）
@@ -74,15 +75,14 @@ export class Quadrilateral extends Graphic {
   }
 
   /**
-   * 转发 tick 给纹理：GraphicsSystem 用鸭子类型（hasGraphicsTick：!!graphic.tick）
+   * 转发 tick 给纹理：GraphicsSystem 用 hasGraphicsTick（检查 tick 是否存在）
    * 判断是否驱动，不实现 tick 的话，作为纹理的 Animation 永远不会被自动播放。
-   * 与 hasGraphicsTick 同思路，tick 声明为可选，Sprite/Canvas 等无 tick 时安全跳过。
+   * 用官方类型守卫安全调用，Sprite/Canvas 等无 tick 时跳过。
    */
   tick(elapsed: number, idempotencyToken: number): void {
-    const texture = this._texture as {
-      tick?: (elapsed: number, idempotencyToken?: number) => void;
-    };
-    texture.tick?.(elapsed, idempotencyToken);
+    if (hasGraphicsTick(this._texture)) {
+      this._texture.tick(elapsed, idempotencyToken);
+    }
   }
 
   protected _drawImage(

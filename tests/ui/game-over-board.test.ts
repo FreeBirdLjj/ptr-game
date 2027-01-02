@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ExcaliburGraphicsContext2DCanvas } from "excalibur";
-import { GameOverBoard } from "../../src/ui/game-over-board";
+import { GameOverBoard } from "#/ui/game-over-board";
 
 // 记录实际变换后的绘制坐标（mock 自己实现 translate/save/restore 跟踪）
 function makeMockCtx() {
@@ -77,7 +77,11 @@ describe("GameOverBoard draw position", () => {
     const masks = calls.filter(([kind]) => kind === "drawImage");
     expect(masks.length).toBeGreaterThan(0);
     // 全屏遮罩从画布原点 (0,0) 画起（board.draw 的原点即画布原点），覆盖全屏
-    expect(masks[0][1]).toBe(0);
-    expect(masks[0][2]).toBe(0);
+    const firstMask = masks[0];
+    if (firstMask === undefined) {
+      throw new Error("Expected a mask draw call");
+    }
+    expect(firstMask[1]).toBe(0);
+    expect(firstMask[2]).toBe(0);
   });
 });

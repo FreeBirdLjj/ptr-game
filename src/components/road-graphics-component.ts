@@ -1,6 +1,6 @@
 import { GraphicsComponent, vec, type Graphic } from "excalibur";
-import { Quadrilateral } from "../graphics/quadrilateral";
-import type { RoadProjection } from "../core/road-projection";
+import { Quadrilateral } from "#/graphics/quadrilateral";
+import type { RoadProjection } from "#/core/road-projection";
 
 /** 世界坐标顶点（相对锚点的 3D 偏移 (dx, dy, dz)，y 向上） */
 export type WorldVertex = readonly [number, number, number];
